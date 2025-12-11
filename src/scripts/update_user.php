@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * src/scripts/update_user.php
+ *
+ * @category Scripts
+ * @license  https://opensource.org/licenses/MIT MIT License
+ * @link     https://www.etsisi.upm.es/ ETS de Ingeniería de Sistemas Informáticos
+ */
+
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
 use MiW\Results\Utility\UserService;
