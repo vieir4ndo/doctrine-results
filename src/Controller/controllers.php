@@ -7,7 +7,6 @@
  * @link     https://www.etsisi.upm.es/ ETS de Ingeniería de Sistemas Informáticos
  */
 
-use MiW\Results\Entity\User;
 use MiW\Results\Utility\DoctrineConnector;
 use MiW\Results\Utility\Response;
 use MiW\Results\Utility\ResultService;
