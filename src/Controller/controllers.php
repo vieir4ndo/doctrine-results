@@ -174,56 +174,19 @@ function funcionBorrarResultado(string $name)
 
 function funcionActualizarResultado(string $name)
 {
-    $request = Request::createFromGlobals();
-
-    $data = json_decode($request->getContent(), true);
-
-    header('Content-Type: application/json');
-
-    if ($data === null) {
-        http_response_code(400);
-        echo json_encode(["error" => "Invalid JSON"]);
-        return;
-    }
-
-    if (empty($data['result']) || empty($data['time'])) {
-        http_response_code(400);
-        echo json_encode([
-            "success" => false,
-            "data" => null,
-            "message" => 'Result and time are required'
-            ]);
-        return;
-    }
-
-    $entityManager = DoctrineConnector::getEntityManager();
-
-    $resultRepository = $entityManager->getRepository(\MiW\Results\Entity\Result::class);
-
-    $result = $resultRepository->findOneBy(['id' => $name]);
-
-    if ($result == null){
-        http_response_code(404);
+    try {
+        $request = Request::createFromGlobals();
+        $data = json_decode($request->getContent(), true);
+        $response = ResultService::updateResult($name, $data);
         header('Content-Type: application/json');
-        echo json_encode([
-            "success" => false,
-            "data" => null,
-            "message" =>  "Result not found"
-            ]);
-        return;
+        http_response_code($response->statusCode);
+        $response->print();
     }
-
-    $result->setResult($data['result']);
-    $result->setTime(new \DateTime($data['time']));
-
-    $entityManager->persist($result);
-    $entityManager->flush();
-
-    http_response_code(200);
-    echo json_encode([
-        "success" => true,
-        "data" => $result,
-        "message" => null
-        ]);
+    catch (Throwable $exception) {
+        header('Content-Type: application/json');
+        http_response_code(500);
+        $response = new Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
+        $response->print();
+    }
 }
 

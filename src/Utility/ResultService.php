@@ -26,15 +26,16 @@ class ResultService extends BaseService
             return self::error("User id, Result and time are required", 400);
         }
 
-        $dataString = $data['time'];
-        $date = DateTime::createFromFormat('Y-m-d H:i:s', $dataString);
-        $errors = DateTime::getLastErrors();
+        if (!is_numeric($data['result'])){
+            return self::error("Result must be a number", 400);
+        }
 
-        if ($date && $errors['warning_count'] == 0 && $errors['error_count'] == 0) {
-            $data['time'] = $date;
-        } else {
+        $date = DateTime::createFromFormat('Y-m-d H:i:s', $data['time']);
+        if ($date === false) {
             return self::error("Invalid time format", 400);
         }
+
+        $data['time'] = $date;
 
         $entityManager = DoctrineConnector::getEntityManager();
 
@@ -82,5 +83,45 @@ class ResultService extends BaseService
 
             return self::success([], 204);
         }
+    }
+
+    public static function updateResult($id, $data) : Response
+    {
+        if ($data === null) {
+            return self::error("Invalid JSON", 400);
+        }
+
+        if (empty($data['result']) || empty($data['time']) || $id === null) {
+            return self::error("Result and time are required", 400);
+        }
+
+        if (!is_numeric($data['result'])){
+            return self::error("Result must be a number", 400);
+        }
+
+        $date = DateTime::createFromFormat('Y-m-d H:i:s', $data['time']);
+        if ($date === false) {
+            return self::error("Invalid time format", 400);
+        }
+
+        $data['time'] = $date;
+
+        $entityManager = DoctrineConnector::getEntityManager();
+
+        $resultRepository = $entityManager->getRepository(Result::class);
+
+        $result = $resultRepository->findOneBy(['id' => $id]);
+
+        if ($result == null){
+            return self::error("Result not found", 404);
+        }
+
+        $result->setResult($data['result']);
+        $result->setTime($data['time']);
+
+        $entityManager->persist($result);
+        $entityManager->flush();
+
+        return self::success($result, 200);
     }
 }
