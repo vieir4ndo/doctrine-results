@@ -54,57 +54,89 @@ class UserTest extends \PHPUnit\Framework\TestCase
 
     public function testGetId(): void
     {
-        self::markTestIncomplete(
-            'This test has not been implemented yet.'
-        );
+        $this->assertEquals(0, $this->user->getId());
     }
 
     public function testGetSetUsername(): void
     {
-        self::markTestIncomplete(
-            'This test has not been implemented yet.'
-        );
+        $this->user->setUsername('novoUser');
+        $this->assertEquals('novoUser', $this->user->getUsername());
     }
 
     public function testGetSetEmail(): void
     {
-        self::markTestIncomplete(
-            'This test has not been implemented yet.'
-        );
+        $this->user->setEmail('novo@example.com');
+        $this->assertEquals('novo@example.com', $this->user->getEmail());
     }
 
     public function testIsSetEnabled(): void
     {
-        self::markTestIncomplete(
-            'This test has not been implemented yet.'
-        );
+        $this->user->setEnabled(true);
+        $this->assertTrue($this->user->isEnabled());
+
+        $this->user->setEnabled(false);
+        $this->assertFalse($this->user->isEnabled());
     }
 
     public function testIsSetAdmin(): void
     {
-        self::markTestIncomplete(
-            'This test has not been implemented yet.'
-        );
+        $this->user->setIsAdmin(true);
+        $this->assertTrue($this->user->isAdmin());
+
+        $this->user->setIsAdmin(false);
+        $this->assertFalse($this->user->isAdmin());
     }
 
     public function testSetValidatePassword(): void
     {
-        self::markTestIncomplete(
-            'This test has not been implemented yet.'
-        );
+        $password = 'minhaSenha123';
+        $this->user->setPassword($password);
+
+        $this->assertTrue($this->user->validatePassword($password));
+        $this->assertFalse($this->user->validatePassword('senhaErrada'));
     }
 
     public function testToString(): void
     {
-        self::markTestIncomplete(
-            'This test has not been implemented yet.'
+        $username = 'testeUser';
+        $email = 'teste@example.com';
+        $password = '123456';
+        $enabled = true;
+        $isAdmin = false;
+
+        $user = new User($username, $email, $password, $enabled, $isAdmin);
+
+        $expected = sprintf(
+            '[%s: %3d - %20s - %30s - %1d - %1d]',
+            basename(User::class),
+            0,
+            mb_convert_encoding($username, 'ISO-8859-1', 'UTF-8'),
+            mb_convert_encoding($email, 'ISO-8859-1', 'UTF-8'),
+            (int)$enabled,
+            (int)$isAdmin
         );
+
+        $this->assertEquals($expected, (string)$user);
     }
 
     public function testJsonSerialize(): void
     {
-        self::markTestIncomplete(
-            'This test has not been implemented yet.'
-        );
+        $username = 'jsonUser';
+        $email = 'json@example.com';
+        $password = 'senha123';
+        $enabled = true;
+        $isAdmin = true;
+
+        $user = new User($username, $email, $password, $enabled, $isAdmin);
+
+        $expected = [
+            'id'       => 0,
+            'username' => mb_convert_encoding($username, 'ISO-8859-1', 'UTF-8'),
+            'email'    => mb_convert_encoding($email, 'ISO-8859-1', 'UTF-8'),
+            'enabled'  => $enabled,
+            'admin'    => $isAdmin
+        ];
+
+        $this->assertEquals($expected, $user->jsonSerialize());
     }
 }

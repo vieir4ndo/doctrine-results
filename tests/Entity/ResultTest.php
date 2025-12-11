@@ -50,87 +50,75 @@ class ResultTest extends \PHPUnit\Framework\TestCase
         );
     }
 
-    /**
-     * Implement testConstructor
-     *
-     * @return void
-     */
     public function testConstructor(): void
     {
-        self::markTestIncomplete(
-            'This test has not been implemented yet.'
-        );
+        $result = new Result(self::POINTS, $this->user, $this->time);
+
+        $this->assertEquals(0, $result->getId());
+        $this->assertEquals(self::POINTS, $result->getResult());
+        $this->assertEquals(self::USERNAME, $result->getUsername());
+        $this->assertEquals($this->time->format('Y-m-d H:i:s'), $result->getTime());
     }
 
-    /**
-     * Implement testGet_Id().
-     *
-     * @return void
-     */
-    public function testGetId():void
+    public function testGetId(): void
     {
-        self::markTestIncomplete(
-            'This test has not been implemented yet.'
-        );
+        $this->assertEquals(0, $this->result->getId());
     }
 
-    /**
-     * Implement testUsername().
-     *
-     * @return void
-     */
     public function testResult(): void
     {
-        self::markTestIncomplete(
-            'This test has not been implemented yet.'
-        );
+        $this->assertEquals(self::POINTS, $this->result->getResult());
+
+        $this->result->setResult(999);
+        $this->assertEquals(999, $this->result->getResult());
     }
 
-    /**
-     * Implement testUser().
-     *
-     * @return void
-     */
     public function testUser(): void
     {
-        self::markTestIncomplete(
-            'This test has not been implemented yet.'
-        );
+        $this->assertEquals(self::USERNAME, $this->result->getUsername());
+
+        $newUser = new User();
+        $newUser->setUsername('novoUser');
+        $this->result->setUser($newUser);
+        $this->assertEquals('novoUser', $this->result->getUsername());
     }
 
-    /**
-     * Implement testTime().
-     *
-     * @return void
-     */
     public function testTime(): void
     {
-        self::markTestIncomplete(
-            'This test has not been implemented yet.'
-        );
+        $this->assertEquals($this->time->format('Y-m-d H:i:s'), $this->result->getTime());
+
+        $newTime = new \DateTime('2025-01-01 12:34:56');
+        $this->result->setTime($newTime);
+        $this->assertEquals('2025-01-01 12:34:56', $this->result->getTime());
     }
 
-    /**
-     * Implement testTo_String().
-     *
-     * @return void
-     */
     public function testToString(): void
     {
-        self::markTestIncomplete(
-            'This test has not been implemented yet.'
+        $expected = sprintf(
+            '%3d - %6d - %22s - %s',
+            0,
+            self::POINTS,
+            self::USERNAME,
+            $this->time->format('Y-m-d H:i:s')
         );
+
+        $this->assertEquals($expected, (string)$this->result);
     }
 
-    /**
-     * Implement testJson_Serialize().
-     *
-     * @return void
-     */
     public function testJsonSerialize(): void
     {
-        self::markTestIncomplete(
-            'This test has not been implemented yet.'
-        );
+        $serialized = $this->result->jsonSerialize();
+
+        $this->assertIsArray($serialized);
+        $this->assertArrayHasKey('id', $serialized);
+        $this->assertArrayHasKey('result', $serialized);
+        $this->assertArrayHasKey('user', $serialized);
+        $this->assertArrayHasKey('time', $serialized);
+
+        $this->assertEquals(0, $serialized['id']);
+        $this->assertEquals(self::POINTS, $serialized['result']);
+        $this->assertEquals($this->user, $serialized['user']);
+        $this->assertEquals($this->time->format('Y-m-d H:i:s'), $serialized['time']);
     }
+
 }
