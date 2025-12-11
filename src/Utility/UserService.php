@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * src/Utility/UserService.php
+ *
+ * @category Scripts
+ * @license  https://opensource.org/licenses/MIT MIT License
+ * @link     https://www.etsisi.upm.es/ ETS de Ingeniería de Sistemas Informáticos
+ */
+
 namespace MiW\Results\Utility;
 use MiW\Results\Entity\User;
 
