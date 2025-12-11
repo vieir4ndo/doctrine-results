@@ -9,6 +9,7 @@
 
 use MiW\Results\Entity\User;
 use MiW\Results\Utility\DoctrineConnector;
+use MiW\Results\Utility\UserService;
 use Symfony\Component\HttpFoundation\Request;
 
 function funcionCrearUsuario(): void
@@ -16,43 +17,11 @@ function funcionCrearUsuario(): void
     $request = Request::createFromGlobals();
 
     $data = json_decode($request->getContent(), true);
+    $response = UserService::createUser($data);
 
     header('Content-Type: application/json');
-
-    if ($data === null) {
-        http_response_code(400);
-        echo json_encode(["error" => "Invalid JSON"]);
-        return;
-    }
-
-    if (empty($data['username']) || empty($data['email']) || empty($data['password'])) {
-        http_response_code(400);
-        echo json_encode([
-            "success" => false,
-            "data" => null,
-            "message" => "Username email and password are required"
-        ]);
-        return;
-    }
-
-    $entityManager = DoctrineConnector::getEntityManager();
-
-    $user = new User();
-    $user->setUsername($data['username']);
-    $user->setEmail($data['email']);
-    $user->setPassword($data['password']);
-    $user->setEnabled($data['enabled'] ?? true);
-    $user->setIsAdmin($data['isAdmin'] ?? false);
-
-    $entityManager->persist($user);
-    $entityManager->flush();
-
-    http_response_code(201);
-    echo json_encode([
-        "success" => true,
-        "data" => $user,
-        "message" => null
-    ]);
+    http_response_code($response->statusCode);
+    $response->print();
 }
 
 function funcionListadoUsuarios(): void

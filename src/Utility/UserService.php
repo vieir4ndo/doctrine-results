@@ -1,0 +1,53 @@
+<?php
+
+namespace MiW\Results\Utility;
+use MiW\Results\Entity\User;
+use MiW\Results\Utility\DoctrineConnector;
+
+class UserService {
+
+    public static function createUser($data) : Response
+    {
+        if ($data === null) {
+            return self::error("Invalid JSON", 400);
+        }
+
+        if (empty($data['username']) || empty($data['email']) || empty($data['password'])) {
+            return self::error("Username email and password are required", 400);
+        }
+
+        $entityManager = DoctrineConnector::getEntityManager();
+
+        $userRepository = $entityManager->getRepository(User::class);
+        $duplicateUsername = $userRepository->findOneBy(['username' => $data['username']]);
+
+        if ($duplicateUsername !== null) {
+            return self::error("Username already exists", 400);
+        }
+
+        $duplicateEmail = $userRepository->findOneBy(['email' => $data['email']]);
+        if ($duplicateEmail !== null) {
+            return self::error("Email already exists", 400);
+        }
+
+        $user = new User();
+        $user->setUsername($data['username']);
+        $user->setEmail($data['email']);
+        $user->setPassword($data['password']);
+        $user->setEnabled($data['enabled'] ?? true);
+        $user->setIsAdmin($data['isAdmin'] ?? false);
+
+        $entityManager->persist($user);
+        $entityManager->flush();
+
+        return self::success($user, 201);
+    }
+
+    private static function error(string $message, ?int $statusCode = null) : Response {
+        return new Response(false, null, $message, $statusCode);
+    }
+
+    private static function success($data, ?int $statusCode = null, ?string $message = null) : Response {
+        return new Response(true, $data, $message, $statusCode);
+    }
+}
