@@ -57,7 +57,7 @@ class ResultService extends BaseService
     public static function getResultById($id) : Response {
         $entityManager = DoctrineConnector::getEntityManager();
 
-        $resultRepository = $entityManager->getRepository(\MiW\Results\Entity\Result::class);
+        $resultRepository = $entityManager->getRepository(Result::class);
         $result = $resultRepository->findOneBy(['id' => $id]);
 
         if ($result == null){
@@ -65,5 +65,22 @@ class ResultService extends BaseService
         }
 
         return self::success($result, 200);
+    }
+
+    public static function deleteResult($id) : Response
+    {
+        $entityManager = DoctrineConnector::getEntityManager();
+        $resultRepository = $entityManager->getRepository(Result::class);
+        $result = $resultRepository->findOneBy(['id' => $id]);
+
+        if ($result === null) {
+            return self::error("Result not found", 404);
+        }
+        else {
+            $entityManager->remove($result);
+            $entityManager->flush();
+
+            return self::success([], 204);
+        }
     }
 }

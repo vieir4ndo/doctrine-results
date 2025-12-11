@@ -156,26 +156,20 @@ function funcionBuscarResultadoPorId(string $name) : void
 
 function funcionBorrarResultado(string $name)
 {
-    $entityManager = DoctrineConnector::getEntityManager();
-    $resultRepository = $entityManager->getRepository(\MiW\Results\Entity\Result::class);
-    $result = $resultRepository->findOneBy(['id' => $name]);
+    try {
+        $response = ResultService::deleteResult($name);
 
-    header('Content-Type: application/json');
-    if ($result === null) {
-        http_response_code(404);
-        echo json_encode(
-            [
-                "success" => false,
-                "data" => null,
-                "message" =>  "Result not found"
-            ]
-        );
+        header('Content-Type: application/json');
+        http_response_code($response->statusCode);
+        if ($response->statusCode != 204) {
+            $response->print();
+        }
     }
-    else {
-        $entityManager->remove($result);
-        $entityManager->flush();
-
-        http_response_code(204);
+    catch (Throwable $exception) {
+        header('Content-Type: application/json');
+        http_response_code(500);
+        $response = new Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
+        $response->print();
     }
 }
 
