@@ -43,6 +43,16 @@ class UserService {
         return self::success($user, 201);
     }
 
+    public static function getAllUsers() : Response
+    {
+        $entityManager = DoctrineConnector::getEntityManager();
+
+        $userRepository = $entityManager->getRepository(User::class);
+        $users = $userRepository->findAll();
+
+        return self::success($users,200);
+    }
+
     private static function error(string $message, ?int $statusCode = null) : Response {
         return new Response(false, null, $message, $statusCode);
     }

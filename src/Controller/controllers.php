@@ -26,18 +26,11 @@ function funcionCrearUsuario(): void
 
 function funcionListadoUsuarios(): void
 {
-    $entityManager = DoctrineConnector::getEntityManager();
-
-    $userRepository = $entityManager->getRepository(User::class);
-    $users = $userRepository->findAll();
+    $response = UserService::getAllUsers();
 
     header('Content-Type: application/json');
-    http_response_code(200);
-    echo json_encode([
-        "success" => true,
-        "data" => $users,
-        "message" => null
-    ]);
+    http_response_code($response->statusCode);
+    $response->print();
 }
 
 function funcionBuscarUsuarioPorId(string $name): void
