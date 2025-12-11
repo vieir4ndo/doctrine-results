@@ -67,6 +67,23 @@ class UserService {
         return self::success($user,200);
     }
 
+    public static function deleteUser($id) : Response
+    {
+        $entityManager = DoctrineConnector::getEntityManager();
+
+        $userRepository = $entityManager->getRepository(User::class);
+        $user = $userRepository->findOneBy(['id' => $id]);
+
+        if ($user === null) {
+            return self::error("User not found", 404);
+        }
+        else {
+            $entityManager->remove($user);
+            $entityManager->flush();
+
+            return self::success([], 204);
+        }
+    }
     private static function error(string $message, ?int $statusCode = null) : Response {
         return new Response(false, [], $message, $statusCode);
     }

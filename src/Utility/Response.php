@@ -31,7 +31,6 @@ class Response
                 'success' => $this->success,
                 'data' => count($normalizedData) === 1 ? $normalizedData[0] : $normalizedData,
                 'message' => $this->message,
-                'statusCode' => $this->statusCode
             ], JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
             return;
         }

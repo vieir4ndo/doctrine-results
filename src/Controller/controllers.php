@@ -44,27 +44,13 @@ function funcionBuscarUsuarioPorId(string $name): void
 
 function funcionBorrarUsuario(string $name)
 {
-    $entityManager = DoctrineConnector::getEntityManager();
+   $response = UserService::deleteUser($name);
 
-    $userRepository = $entityManager->getRepository(User::class);
-    $user = $userRepository->findOneBy(['id' => $name]);
-
-    header('Content-Type: application/json');
-
-    if ($user === null) {
-        http_response_code(404);
-        echo json_encode([
-            "success" => false,
-            "data" => null,
-            "message" =>  "User not found"
-        ]);
-    }
-    else {
-        $entityManager->remove($user);
-        $entityManager->flush();
-
-        http_response_code(204);
-    }
+   header('Content-Type: application/json');
+   http_response_code($response->statusCode);
+   if ($response->statusCode != 204){
+       $response->print();
+   }
 }
 
 function funcionActualizarUsuario(string $name)
