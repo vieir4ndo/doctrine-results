@@ -1,9 +1,7 @@
 <?php
 
 namespace MiW\Results\Utility;
-use MiW\Results\Utility\BaseService;
 use MiW\Results\Entity\User;
-use MiW\Results\Utility\DoctrineConnector;
 
 class UserService extends BaseService {
 

@@ -9,6 +9,7 @@
 
 use MiW\Results\Entity\User;
 use MiW\Results\Utility\DoctrineConnector;
+use MiW\Results\Utility\Response;
 use MiW\Results\Utility\ResultService;
 use MiW\Results\Utility\UserService;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,7 +27,7 @@ function funcionCrearUsuario(): void
     catch (Throwable $exception) {
         header('Content-Type: application/json');
         http_response_code(500);
-        $response = new \MiW\Results\Utility\Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
+        $response = new Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
         $response->print();
     }
 }
@@ -43,7 +44,7 @@ function funcionListadoUsuarios(): void
     catch (Throwable $exception) {
         header('Content-Type: application/json');
         http_response_code(500);
-        $response = new \MiW\Results\Utility\Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
+        $response = new Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
         $response->print();
     }
 }
@@ -60,7 +61,7 @@ function funcionBuscarUsuarioPorId(string $name): void
     catch (Throwable $exception) {
         header('Content-Type: application/json');
         http_response_code(500);
-        $response = new \MiW\Results\Utility\Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
+        $response = new Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
         $response->print();
     }
 }
@@ -79,7 +80,7 @@ function funcionBorrarUsuario(string $name)
     catch (Throwable $exception) {
         header('Content-Type: application/json');
         http_response_code(500);
-        $response = new \MiW\Results\Utility\Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
+        $response = new Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
         $response->print();
     }
 }
@@ -97,7 +98,7 @@ function funcionActualizarUsuario(string $name)
     catch (Throwable $exception) {
         header('Content-Type: application/json');
         http_response_code(500);
-        $response = new \MiW\Results\Utility\Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
+        $response = new Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
         $response->print();
     }
 }
@@ -114,7 +115,7 @@ function funcionListadoResultados(): void
     catch (Throwable $exception) {
         header('Content-Type: application/json');
         http_response_code(500);
-        $response = new \MiW\Results\Utility\Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
+        $response = new Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
         $response->print();
     }
 }
@@ -132,36 +133,25 @@ function funcionCrearResultado(string $name)
     catch (Throwable $exception) {
         header('Content-Type: application/json');
         http_response_code(500);
-        $response = new \MiW\Results\Utility\Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
+        $response = new Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
         $response->print();
     }
 }
 
 function funcionBuscarResultadoPorId(string $name) : void
 {
-    $entityManager = DoctrineConnector::getEntityManager();
-
-    $resultRepository = $entityManager->getRepository(\MiW\Results\Entity\Result::class);
-    $result = $resultRepository->findOneBy(['id' => $name]);
-
-    if ($result == null){
-        http_response_code(404);
+   try {
+        $response = ResultService::getResultById($name);
         header('Content-Type: application/json');
-        echo json_encode([
-            "success" => false,
-            "data" => null,
-            "message" =>  "Result not found"
-            ]);
-        return;
-    }
-
-    http_response_code(200);
-    header('Content-Type: application/json');
-    echo json_encode([
-        "success" => true,
-        "data" => $result,
-        "message" =>  null
-    ]);
+        http_response_code($response->statusCode);
+        $response->print();
+   }
+   catch (Throwable $exception) {
+        header('Content-Type: application/json');
+        http_response_code(500);
+        $response = new Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
+        $response->print();
+   }
 }
 
 function funcionBorrarResultado(string $name)

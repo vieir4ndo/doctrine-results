@@ -2,10 +2,8 @@
 
 namespace MiW\Results\Utility;
 use DateTime;
-use MiW\Results\Utility\BaseService;
 use MiW\Results\Entity\Result;
 use MiW\Results\Entity\User;
-use MiW\Results\Utility\DoctrineConnector;
 
 class ResultService extends BaseService
 {
@@ -54,5 +52,18 @@ class ResultService extends BaseService
         $entityManager->flush();
 
         return self::success($result, 201);
+    }
+
+    public static function getResultById($id) : Response {
+        $entityManager = DoctrineConnector::getEntityManager();
+
+        $resultRepository = $entityManager->getRepository(\MiW\Results\Entity\Result::class);
+        $result = $resultRepository->findOneBy(['id' => $id]);
+
+        if ($result == null){
+            return self::error("Result not found", 404);
+        }
+
+        return self::success($result, 200);
     }
 }

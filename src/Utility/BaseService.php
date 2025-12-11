@@ -1,7 +1,6 @@
 <?php
 
 namespace MiW\Results\Utility;
-use MiW\Results\Utility\Response;
 
 class BaseService
 {
