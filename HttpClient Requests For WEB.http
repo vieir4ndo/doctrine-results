@@ -1,0 +1,57 @@
+### Get All Users
+GET http://127.0.0.1:8000/users
+
+### Get User By Id
+GET http://127.0.0.1:8000/users/8
+
+### Delete User
+DELETE http://127.0.0.1:8000/users/8
+
+### Create User
+POST http://127.0.0.1:8000/users
+Content-Type: application/json
+
+{
+  "username": "matheus1",
+  "email": "teste@emailjjk.com",
+  "password": "teste"
+}
+
+### Get All Results
+GET http://127.0.0.1:8000/results
+
+### Create Result for User 17
+POST http://127.0.0.1:8000/users/17/results
+Content-Type: application/json
+
+{
+  "result": 10,
+  "time" : "2025-12-11 10:20:00"
+}
+
+### Get Result By Id
+GET http://127.0.0.1:8000/results/9
+
+### Delete Result
+DELETE http://127.0.0.1:8000/results/5
+
+### Update User
+PUT http://127.0.0.1:8000/users/17
+Content-Type: application/json
+
+{
+  "username": "matheus_vieira",
+  "email": "teste@email.com.br.es",
+  "password": "new_password",
+  "enabled": false,
+  "isAdmin": true
+}
+
+### Update Result
+PUT http://127.0.0.1:8000/results/8
+Content-Type: application/json
+
+{
+  "result": 8,
+  "time" : "2025-12-12 09:20:00"
+}
