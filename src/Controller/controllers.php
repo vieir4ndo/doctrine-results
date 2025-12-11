@@ -35,29 +35,11 @@ function funcionListadoUsuarios(): void
 
 function funcionBuscarUsuarioPorId(string $name): void
 {
-    $entityManager = DoctrineConnector::getEntityManager();
+    $response = UserService::getUserById($name);
 
-    $userRepository = $entityManager->getRepository(User::class);
-    $user = $userRepository->findOneBy(['id' => $name]);
-
-    if ($user == null){
-        http_response_code(404);
-        header('Content-Type: application/json');
-        echo json_encode([
-            "success" => false,
-            "data" => null,
-            "message" =>  "User not found"
-        ]);
-        return;
-    }
-
-    http_response_code(200);
     header('Content-Type: application/json');
-    echo json_encode([
-        "success" => true,
-        "data" => $user,
-        "message" =>  null
-    ]);
+    http_response_code($response->statusCode);
+    $response->print();
 }
 
 function funcionBorrarUsuario(string $name)

@@ -53,8 +53,22 @@ class UserService {
         return self::success($users,200);
     }
 
+    public static function getUserById($id) : Response
+    {
+        $entityManager = DoctrineConnector::getEntityManager();
+
+        $userRepository = $entityManager->getRepository(User::class);
+        $user = $userRepository->findOneBy(['id' => $id]);
+
+        if ($user == null) {
+            return self::error("User not found", 404);
+        }
+
+        return self::success($user,200);
+    }
+
     private static function error(string $message, ?int $statusCode = null) : Response {
-        return new Response(false, null, $message, $statusCode);
+        return new Response(false, [], $message, $statusCode);
     }
 
     private static function success($data, ?int $statusCode = null, ?string $message = null) : Response {
