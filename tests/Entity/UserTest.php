@@ -36,9 +36,20 @@ class UserTest extends \PHPUnit\Framework\TestCase
 
     public function testConstructor(): void
     {
-        self::markTestIncomplete(
-            'This test has not been implemented yet.'
-        );
+        $username = 'vieir4ndo';
+        $email = 'vieir4ndo@gmail.com';
+        $password = 'password';
+        $enabled = true;
+        $isAdmin = true;
+
+        $user = new User($username, $email, $password, $enabled, $isAdmin);
+
+        $this->assertEquals(0, $user->getId());
+        $this->assertEquals($username, $user->getUsername());
+        $this->assertTrue($user->validatePassword($password));
+        $this->assertEquals($email, $user->getEmail());
+        $this->assertTrue($user->isEnabled());
+        $this->assertTrue($user->isAdmin());
     }
 
     public function testGetId(): void

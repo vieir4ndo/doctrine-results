@@ -1,21 +1,63 @@
 # rutas.yml
 ---
-ruta_raíz:
-    path:     /
-    controller: 'funcionHomePage'
-    methods:   [ GET ]
 
-ruta_user_list:
+ruta_create_user:
+    path:     /users
+    controller: 'funcionCrearUsuario'
+    methods:
+      - POST
+
+ruta_get_all_users:
     path:     /users
     controller: 'funcionListadoUsuarios'
     methods:
       - GET
 
-ruta_user:
+ruta_get_user_by_id:
     path:     /users/{name}
-    controller: 'funcionUsuario'
+    controller: 'funcionBuscarUsuarioPorId'
     defaults:
         name: _default_
     methods:
         - GET
+
+ruta_delete_user:
+    path:     /users/{name}
+    controller: 'funcionBorrarUsuario'
+    defaults:
+        name: _default_
+    methods:
         - DELETE
+
+ruta_get_all_results:
+    path:     /results
+    controller: 'funcionListadoResultados'
+    methods:
+        - GET
+
+ruta_create_result:
+    path:     /users/{name}/results
+    controller: 'funcionCrearResultado'
+    defaults:
+        name: _default_
+    methods:
+        - POST
+
+ruta_get_result_by_id:
+    path:     /results/{name}
+    controller: 'funcionBuscarResultadoPorId'
+    defaults:
+        name: _default_
+    methods:
+        - GET
+
+ruta_delete_result:
+    path:     /results/{name}
+    controller: 'funcionBorrarResultado'
+    defaults:
+        name: _default_
+    methods:
+        - DELETE
+
+
+

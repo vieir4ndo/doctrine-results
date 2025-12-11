@@ -82,6 +82,11 @@ class Result implements JsonSerializable, Stringable
         return $this->id;
     }
 
+    public function getResult(): int
+    {
+        return $this->result;
+    }
+
     /**
      * Implements __toString()
      *
@@ -115,5 +120,20 @@ class Result implements JsonSerializable, Stringable
             'user'   => $this->user,
             'time'   => $this->time->format('Y-m-d H:i:s')
         ];
+    }
+
+    public function setTime(DateTime $time)
+    {
+        $this->time = $time;
+    }
+
+    public function setResult(int $result)
+    {
+        $this->result = $result;
+    }
+
+    public function setUser(User $user)
+    {
+        $this->user = $user;
     }
 }
