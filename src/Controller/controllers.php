@@ -15,10 +15,8 @@ use Symfony\Component\HttpFoundation\Request;
 function funcionCrearUsuario(): void
 {
     $request = Request::createFromGlobals();
-
     $data = json_decode($request->getContent(), true);
     $response = UserService::createUser($data);
-
     header('Content-Type: application/json');
     http_response_code($response->statusCode);
     $response->print();
@@ -56,60 +54,13 @@ function funcionBorrarUsuario(string $name)
 function funcionActualizarUsuario(string $name)
 {
     $request = Request::createFromGlobals();
-
     $data = json_decode($request->getContent(), true);
-
+    $response = UserService::updateUser($name, $data);
     header('Content-Type: application/json');
-
-    if ($data === null) {
-        http_response_code(400);
-        echo json_encode(["error" => "Invalid JSON"]);
-        return;
-    }
-
-    if (empty($data['username']) || empty($data['email']) || empty($data['password'])
-    || !isset($data['enabled']) || !isset($data['isAdmin'])) {
-        http_response_code(400);
-        echo json_encode([
-            "success" => false,
-            "data" => null,
-            "message" => "Username, email, password, enabled and isAdmin are required"
-        ]);
-        return;
-    }
-
-    $entityManager = DoctrineConnector::getEntityManager();
-
-    $userRepository = $entityManager->getRepository(User::class);
-    $user = $userRepository->findOneBy(['id' => $name]);
-
-    if ($user == null){
-        http_response_code(404);
-        echo json_encode([
-            "success" => false,
-            "data" => null,
-            "message" =>  "User not found"
-        ]);
-        return;
-    }
-
-    $user->setUsername($data['username']);
-    $user->setEmail($data['email']);
-    $user->setPassword($data['password']);
-    $user->setEnabled($data['enabled']);
-    $user->setIsAdmin($data['isAdmin']);
-
-    $entityManager->persist($user);
-    $entityManager->flush();
-
-    http_response_code(200);
-    echo json_encode([
-        "success" => true,
-        "data" => $user,
-        "message" => null
-    ]);
-
+    http_response_code($response->statusCode);
+    $response->print();
 }
+
 function funcionListadoResultados(): void
 {
     $entityManager = DoctrineConnector::getEntityManager();

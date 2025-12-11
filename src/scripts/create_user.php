@@ -22,10 +22,10 @@ $data["email"] = trim(fgets(STDIN));
 echo "Enter password: ";
 $data["password"] = trim(fgets(STDIN));
 
-echo "Is user admin? (y/n)";
+echo "Is user admin? (y/n) ";
 $data["isAdmin"] = trim(fgets(STDIN)) == 'y';
 
-echo "Is user enabled? (y/n)";
+echo "Is user enabled? (y/n) ";
 $data["enabled"] = trim(fgets(STDIN)) == 'y';
 
 
