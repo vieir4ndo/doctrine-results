@@ -9,71 +9,114 @@
 
 use MiW\Results\Entity\User;
 use MiW\Results\Utility\DoctrineConnector;
+use MiW\Results\Utility\ResultService;
 use MiW\Results\Utility\UserService;
 use Symfony\Component\HttpFoundation\Request;
 
 function funcionCrearUsuario(): void
 {
-    $request = Request::createFromGlobals();
-    $data = json_decode($request->getContent(), true);
-    $response = UserService::createUser($data);
-    header('Content-Type: application/json');
-    http_response_code($response->statusCode);
-    $response->print();
+    try {
+        $request = Request::createFromGlobals();
+        $data = json_decode($request->getContent(), true);
+        $response = UserService::createUser($data);
+        header('Content-Type: application/json');
+        http_response_code($response->statusCode);
+        $response->print();
+    }
+    catch (Throwable $exception) {
+        header('Content-Type: application/json');
+        http_response_code(500);
+        $response = new \MiW\Results\Utility\Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
+        $response->print();
+    }
 }
 
 function funcionListadoUsuarios(): void
 {
-    $response = UserService::getAllUsers();
+    try {
+        $response = UserService::getAllUsers();
 
-    header('Content-Type: application/json');
-    http_response_code($response->statusCode);
-    $response->print();
+        header('Content-Type: application/json');
+        http_response_code($response->statusCode);
+        $response->print();
+    }
+    catch (Throwable $exception) {
+        header('Content-Type: application/json');
+        http_response_code(500);
+        $response = new \MiW\Results\Utility\Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
+        $response->print();
+    }
 }
 
 function funcionBuscarUsuarioPorId(string $name): void
 {
-    $response = UserService::getUserById($name);
+    try {
+        $response = UserService::getUserById($name);
 
-    header('Content-Type: application/json');
-    http_response_code($response->statusCode);
-    $response->print();
+        header('Content-Type: application/json');
+        http_response_code($response->statusCode);
+        $response->print();
+    }
+    catch (Throwable $exception) {
+        header('Content-Type: application/json');
+        http_response_code(500);
+        $response = new \MiW\Results\Utility\Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
+        $response->print();
+    }
 }
 
 function funcionBorrarUsuario(string $name)
 {
-   $response = UserService::deleteUser($name);
+    try {
+        $response = UserService::deleteUser($name);
 
-   header('Content-Type: application/json');
-   http_response_code($response->statusCode);
-   if ($response->statusCode != 204){
-       $response->print();
-   }
+        header('Content-Type: application/json');
+        http_response_code($response->statusCode);
+        if ($response->statusCode != 204) {
+            $response->print();
+        }
+    }
+    catch (Throwable $exception) {
+        header('Content-Type: application/json');
+        http_response_code(500);
+        $response = new \MiW\Results\Utility\Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
+        $response->print();
+    }
 }
 
 function funcionActualizarUsuario(string $name)
 {
-    $request = Request::createFromGlobals();
-    $data = json_decode($request->getContent(), true);
-    $response = UserService::updateUser($name, $data);
-    header('Content-Type: application/json');
-    http_response_code($response->statusCode);
-    $response->print();
+    try {
+        $request = Request::createFromGlobals();
+        $data = json_decode($request->getContent(), true);
+        $response = UserService::updateUser($name, $data);
+        header('Content-Type: application/json');
+        http_response_code($response->statusCode);
+        $response->print();
+    }
+    catch (Throwable $exception) {
+        header('Content-Type: application/json');
+        http_response_code(500);
+        $response = new \MiW\Results\Utility\Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
+        $response->print();
+    }
 }
 
 function funcionListadoResultados(): void
 {
-    $entityManager = DoctrineConnector::getEntityManager();
-    $resultRepository = $entityManager->getRepository(\MiW\Results\Entity\Result::class);
-    $results = $resultRepository->findAll();
+    try {
+        $response = ResultService::getAllResults();
 
-    header('Content-Type: application/json');
-    http_response_code(200);
-    echo json_encode([
-        "success" => true,
-        "data" => $results,
-        "message" => null
-    ]);
+        header('Content-Type: application/json');
+        http_response_code($response->statusCode);
+        $response->print();
+    }
+    catch (Throwable $exception) {
+        header('Content-Type: application/json');
+        http_response_code(500);
+        $response = new \MiW\Results\Utility\Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
+        $response->print();
+    }
 }
 
 function funcionCrearResultado(string $name)

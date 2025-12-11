@@ -1,10 +1,11 @@
 <?php
 
 namespace MiW\Results\Utility;
+use MiW\Results\Utility\BaseService;
 use MiW\Results\Entity\User;
 use MiW\Results\Utility\DoctrineConnector;
 
-class UserService {
+class UserService extends BaseService {
 
     public static function createUser($data) : Response
     {
@@ -130,12 +131,5 @@ class UserService {
         $entityManager->flush();
 
         return self::success($user, 200);
-    }
-    private static function error(string $message, ?int $statusCode = null) : Response {
-        return new Response(false, [], $message, $statusCode);
-    }
-
-    private static function success($data, ?int $statusCode = null, ?string $message = null) : Response {
-        return new Response(true, $data, $message, $statusCode);
     }
 }

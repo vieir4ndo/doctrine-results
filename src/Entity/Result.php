@@ -87,6 +87,14 @@ class Result implements JsonSerializable, Stringable
         return $this->result;
     }
 
+    public function getTime(): string {
+        return $this->time->format('Y-m-d H:i:s');
+    }
+
+    public function getUsername(): string {
+        return $this->user->getUsername();
+    }
+
     /**
      * Implements __toString()
      *
