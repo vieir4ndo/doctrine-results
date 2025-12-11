@@ -10,45 +10,32 @@
 
 require dirname(__DIR__, 2) . '/vendor/autoload.php';
 
-use MiW\Results\Entity\Result;
-use MiW\Results\Entity\User;
 use MiW\Results\Utility\DoctrineConnector;
+use MiW\Results\Utility\ResultService;
 use MiW\Results\Utility\Utils;
 
 // Carga las variables de entorno
 Utils::loadEnv(dirname(__DIR__, 2));
 
-if ($argc < 3 || $argc > 4) {
-    $fich = basename(__FILE__);
-    echo <<< MARCA_FIN
+$options = getopt("", ["json"]);
+$useJson = isset($options['json']);
 
-    Usage: $fich <Result> <UserId> [<Timestamp>]
+$data = [];
 
-MARCA_FIN;
-    exit(0);
-}
+echo "Enter user id: ";
+$id = trim(fgets(STDIN));
 
-$newResult    = (int) $argv[1];
-$userId       = (int) $argv[2];
-$newTimestamp = $argv[3] ?? new DateTime('now');
+echo "Enter result: ";
+$data["result"] = trim(fgets(STDIN));
 
-$entityManager = DoctrineConnector::getEntityManager();
+echo "Enter time: (Eg. 2025-12-31 23:59:59) ";
+$data["time"] = trim(fgets(STDIN));
 
-/** @var User $user */
-$user = $entityManager
-    ->getRepository(User::class)
-    ->findOneBy([ 'id' => $userId ]);
-if (!$user instanceof User) {
-    echo "Usuario $userId no encontrado" . PHP_EOL;
-    exit(0);
-}
-
-$result = new Result($newResult, $user, $newTimestamp);
 try {
-    $entityManager->persist($result);
-    $entityManager->flush();
-    echo 'Created Result with ID ' . $result->getId()
-        . ' USER ' . $user->getUsername() . PHP_EOL;
+    $response = ResultService::createResult($id, $data);
+    $response->print($useJson);
 } catch (Throwable $exception) {
-    echo $exception->getMessage();
+    echo $exception->getMessage() . PHP_EOL;
 }
+
+

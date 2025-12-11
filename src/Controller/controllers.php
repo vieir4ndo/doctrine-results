@@ -121,56 +121,20 @@ function funcionListadoResultados(): void
 
 function funcionCrearResultado(string $name)
 {
-    $request = Request::createFromGlobals();
-
-    $data = json_decode($request->getContent(), true);
-
-    header('Content-Type: application/json');
-
-    if ($data === null) {
-        http_response_code(400);
-        echo json_encode(["error" => "Invalid JSON"]);
-        return;
-    }
-
-    if (empty($data['result']) || empty($data['time'])) {
-        http_response_code(400);
-        echo json_encode([
-            "success" => false,
-            "data" => null,
-            "message" => "Result and time are required"
-        ]);
-        return;
-    }
-
-    $entityManager = DoctrineConnector::getEntityManager();
-
-    $userRepository = $entityManager->getRepository(User::class);
-
-    $user = $userRepository->findOneBy(['id' => $name]);
-
-    if ($user == null){
-        http_response_code(404);
+    try {
+        $request = Request::createFromGlobals();
+        $data = json_decode($request->getContent(), true);
+        $response = ResultService::createResult($name, $data);
         header('Content-Type: application/json');
-        echo json_encode([
-            "success" => false,
-            "data" => null,
-            "message" =>  "User not found"
-        ]);
-        return;
+        http_response_code($response->statusCode);
+        $response->print();
     }
-
-    $result = new \MiW\Results\Entity\Result($data['result'], $user, new \DateTime($data['time']));
-
-    $entityManager->persist($result);
-    $entityManager->flush();
-
-    http_response_code(201);
-    echo json_encode([
-        "success" => true,
-        "data" => $result,
-        "message" => null
-    ]);
+    catch (Throwable $exception) {
+        header('Content-Type: application/json');
+        http_response_code(500);
+        $response = new \MiW\Results\Utility\Response(false, [], "Oops, an unexpected error occurred: {$exception->getMessage()}");
+        $response->print();
+    }
 }
 
 function funcionBuscarResultadoPorId(string $name) : void

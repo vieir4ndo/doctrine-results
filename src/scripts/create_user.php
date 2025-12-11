@@ -28,7 +28,6 @@ $data["isAdmin"] = trim(fgets(STDIN)) == 'y';
 echo "Is user enabled? (y/n) ";
 $data["enabled"] = trim(fgets(STDIN)) == 'y';
 
-
 try {
     $response = UserService::createUser($data);
     $response->print($useJson);
