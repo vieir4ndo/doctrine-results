@@ -30,8 +30,9 @@ function funcionCrearUsuario(): void
         echo json_encode([
             "success" => false,
             "data" => null,
-            "message" => "Username and email are required"
+            "message" => "Username email and password are required"
         ]);
+        return;
     }
 
     $entityManager = DoctrineConnector::getEntityManager();
@@ -51,7 +52,7 @@ function funcionCrearUsuario(): void
         "success" => true,
         "data" => $user,
         "message" => null
-    ], 201);
+    ]);
 }
 
 function funcionListadoUsuarios(): void
@@ -122,6 +123,63 @@ function funcionBorrarUsuario(string $name)
     }
 }
 
+function funcionActualizarUsuario(string $name)
+{
+    $request = Request::createFromGlobals();
+
+    $data = json_decode($request->getContent(), true);
+
+    header('Content-Type: application/json');
+
+    if ($data === null) {
+        http_response_code(400);
+        echo json_encode(["error" => "Invalid JSON"]);
+        return;
+    }
+
+    if (empty($data['username']) || empty($data['email']) || empty($data['password'])
+    || !isset($data['enabled']) || !isset($data['isAdmin'])) {
+        http_response_code(400);
+        echo json_encode([
+            "success" => false,
+            "data" => null,
+            "message" => "Username, email, password, enabled and isAdmin are required"
+        ]);
+        return;
+    }
+
+    $entityManager = DoctrineConnector::getEntityManager();
+
+    $userRepository = $entityManager->getRepository(User::class);
+    $user = $userRepository->findOneBy(['id' => $name]);
+
+    if ($user == null){
+        http_response_code(404);
+        echo json_encode([
+            "success" => false,
+            "data" => null,
+            "message" =>  "User not found"
+        ]);
+        return;
+    }
+
+    $user->setUsername($data['username']);
+    $user->setEmail($data['email']);
+    $user->setPassword($data['password']);
+    $user->setEnabled($data['enabled']);
+    $user->setIsAdmin($data['isAdmin']);
+
+    $entityManager->persist($user);
+    $entityManager->flush();
+
+    http_response_code(200);
+    echo json_encode([
+        "success" => true,
+        "data" => $user,
+        "message" => null
+    ]);
+
+}
 function funcionListadoResultados(): void
 {
     $entityManager = DoctrineConnector::getEntityManager();
@@ -158,6 +216,7 @@ function funcionCrearResultado(string $name)
             "data" => null,
             "message" => "Result and time are required"
         ]);
+        return;
     }
 
     $entityManager = DoctrineConnector::getEntityManager();
@@ -187,7 +246,7 @@ function funcionCrearResultado(string $name)
         "success" => true,
         "data" => $result,
         "message" => null
-    ], 201);
+    ]);
 }
 
 function funcionBuscarResultadoPorId(string $name) : void
@@ -240,5 +299,60 @@ function funcionBorrarResultado(string $name)
 
         http_response_code(204);
     }
+}
+
+function funcionActualizarResultado(string $name)
+{
+    $request = Request::createFromGlobals();
+
+    $data = json_decode($request->getContent(), true);
+
+    header('Content-Type: application/json');
+
+    if ($data === null) {
+        http_response_code(400);
+        echo json_encode(["error" => "Invalid JSON"]);
+        return;
+    }
+
+    if (empty($data['result']) || empty($data['time'])) {
+        http_response_code(400);
+        echo json_encode([
+            "success" => false,
+            "data" => null,
+            "message" => 'Result and time are required'
+            ]);
+        return;
+    }
+
+    $entityManager = DoctrineConnector::getEntityManager();
+
+    $resultRepository = $entityManager->getRepository(\MiW\Results\Entity\Result::class);
+
+    $result = $resultRepository->findOneBy(['id' => $name]);
+
+    if ($result == null){
+        http_response_code(404);
+        header('Content-Type: application/json');
+        echo json_encode([
+            "success" => false,
+            "data" => null,
+            "message" =>  "Result not found"
+            ]);
+        return;
+    }
+
+    $result->setResult($data['result']);
+    $result->setTime(new \DateTime($data['time']));
+
+    $entityManager->persist($result);
+    $entityManager->flush();
+
+    http_response_code(200);
+    echo json_encode([
+        "success" => true,
+        "data" => $result,
+        "message" => null
+        ]);
 }
 

@@ -29,6 +29,14 @@ ruta_delete_user:
     methods:
         - DELETE
 
+ruta_update_user:
+    path:     /users/{name}
+    controller: 'funcionActualizarUsuario'
+    defaults:
+        name: _default_
+    methods:
+        - PUT
+
 ruta_get_all_results:
     path:     /results
     controller: 'funcionListadoResultados'
@@ -58,6 +66,14 @@ ruta_delete_result:
         name: _default_
     methods:
         - DELETE
+
+ruta_update_result:
+    path:     /results/{name}
+    controller: 'funcionActualizarResultado'
+    defaults:
+        name: _default_
+    methods:
+        - PUT
 
 
 
